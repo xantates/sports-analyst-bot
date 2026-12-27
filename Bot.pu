@@ -1,0 +1,54 @@
+
+import os
+import logging
+from telegram import Update
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    ContextTypes,
+)
+
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+)
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "Привет! 🏒⚽🏀\n\n"
+        "Я — твой спортивный аналитик.\n"
+        "Сейчас настраиваю систему сбора статистики.\n\n"
+        "Команды:\n"
+        "/start — запуск\n"
+        "/status — состояние бота\n"
+        "/help — помощь"
+    )
+
+async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "🟢 Бот подключён!\n"
+        "📊 Аналитический модуль пока настраивается.\n"
+        "⏳ Автоматический сбор матчей будет добавлен следующим этапом."
+    )
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "Я буду анализировать спортивные матчи "
+        "и искать обоснованные варианты ставок.\n"
+        "Прогнозы не гарантируют выигрыш."
+    )
+
+def main():
+    token = os.environ.get("TELEGRAM_TOKEN")
+    if not token:
+        raise RuntimeError("Не задан TELEGRAM_TOKEN")
+
+    app = Application.builder().token(token).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("status", status))
+    app.add_handler(CommandHandler("help", help_command))
+
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
