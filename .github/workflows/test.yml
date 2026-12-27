@@ -1,0 +1,15 @@
+
+name: Telegram Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Telegram connection
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: |
+          python -c "import os,json,urllib.request; u='https://api.telegram.org/bot'+os.environ['TELEGRAM_TOKEN']+'/getMe'; d=json.load(urllib.request.urlopen(u)); print('Connected:', d['result']['username'] if d['ok'] else 'Failed')"
