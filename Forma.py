@@ -64,6 +64,17 @@ def collect_matches():
             if is_target_league(match):
                 all_matches[match.get("code", str(len(all_matches)))] = match
 
+        print("\nСТАТУСЫ МАТЧЕЙ API:")
+
+    for match in all_matches.values():
+        print(
+            match.get("league_name"),
+            "|",
+            match.get("status"),
+            "|",
+            match.get("status_code")
+        )
+
     return list(all_matches.values())
 
 
