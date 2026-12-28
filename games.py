@@ -1,6 +1,4 @@
 
-
-
 import os
 import json
 import urllib.request
@@ -15,8 +13,6 @@ BASE_URL = "https://api.sportstatsapi.com/api/v1/hockey/matches"
 
 
 def get_matches(today):
-    print("ПРИМЕР ОТВЕТА API:")
-print(json.dumps(matches[0], ensure_ascii=False, indent=2))
     params = urllib.parse.urlencode({
         "date": today,
         "limit": 100
@@ -66,6 +62,12 @@ def send_telegram(message):
 def main():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     matches = get_matches(today)
+
+    print("ПРИМЕР ОТВЕТА API:")
+    if matches:
+        print(json.dumps(matches[0], ensure_ascii=False, indent=2))
+    else:
+        print("API не вернул матчей.")
 
     selected = [m for m in matches if is_target_league(m)]
 
