@@ -1,0 +1,36 @@
+name: Telegram Chat Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test message
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+
+          url = f"https://api.telegram.org/bot{os.environ['TELEGRAM_TOKEN']}/sendMessage"
+          data = json.dumps({
+              "chat_id": os.environ["CHAT_ID"],
+              "text": "🏒 NHL/KHL бот подключён! Проверка отправки прошла успешно."
+          }).encode()
+
+          req = urllib.request.Request(
+              url, data=data,
+              headers={"Content-Type": "application/json"}
+          )
+
+          with urllib.request.urlopen(req) as response:
+              result = json.loads(response.read())
+              if not result.get("ok"):
+                  raise RuntimeError(result)
+              print("Сообщение отправлено успешно")
+          PY
