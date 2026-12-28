@@ -53,7 +53,7 @@ def main():
 
     upcoming = get_data({
         "date": today.isoformat(),
-        "limit": 100
+        "limit": 100,
         print("Дата UTC:", today)
 print("Матчей получено от API:", len(upcoming))
 print("Названия лиг:", [
