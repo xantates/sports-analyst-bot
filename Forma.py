@@ -42,7 +42,11 @@ def is_target_league(match):
 
 def is_finished(match):
     status = str(match.get("status_code", "")).lower()
-    return status in ("finished", "ended", "ft", "after overtime", "after shootout")
+    return status in (
+        "final",
+        "final_overtime",
+        "final_penalties"
+    )
 
 
 def team_name(team):
