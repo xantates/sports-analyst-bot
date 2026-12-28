@@ -1,5 +1,6 @@
 
 
+
 import os
 import json
 import urllib.request
@@ -12,16 +13,10 @@ CHAT_ID = os.environ["CHAT_ID"]
 
 BASE_URL = "https://api.sportstatsapi.com/api/v1/hockey/matches"
 
-LEAGUES = {
-    "NHL": "l49f",
-    "KHL": "l49c"
-}
 
-
-def get_matches(league_name, league_id, today):
+def get_matches(today):
     params = urllib.parse.urlencode({
         "date": today,
-        "league_id": league_id,
         "limit": 100
     })
 
@@ -34,9 +29,19 @@ def get_matches(league_name, league_id, today):
         result = json.loads(response.read().decode("utf-8"))
 
     if not result.get("success"):
-        raise RuntimeError(f"Ошибка API для {league_name}: {result}")
+        raise RuntimeError(f"Ошибка API: {result}")
 
     return result.get("data", [])
+
+
+def is_target_league(match):
+    name = str(match.get("league_name", "")).lower()
+    return (
+        "nhl" in name
+        or "national hockey league" in name
+        or "khl" in name
+        or "kontinental hockey league" in name
+    )
 
 
 def send_telegram(message):
@@ -58,37 +63,31 @@ def send_telegram(message):
 
 def main():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    matches = get_matches(today)
 
-    message = [f"🏒 МАТЧИ NHL / KHL\nДата UTC: {today}\n"]
+    selected = [m for m in matches if is_target_league(m)]
 
-    total = 0
+    message = [f"🏒 NHL / KHL — матчи на {today} (UTC)\n"]
 
-    for league_name, league_id in LEAGUES.items():
-        matches = get_matches(league_name, league_id, today)
+    for match in selected:
+        league = match.get("league_name", "Хоккей")
+        home = match.get("home_team", {}).get("display_name", "Хозяева")
+        away = match.get("away_team", {}).get("display_name", "Гости")
+        status = match.get("status", "Неизвестно")
+        start = match.get("start_at", "Время неизвестно")
 
-        message.append(f"\n===== {league_name} =====")
+        message.append(
+            f"\n{league}\n{home} — {away}\n"
+            f"Начало: {start}\nСтатус: {status}\n"
+        )
 
-        if not matches:
-            message.append("Матчей на эту дату нет.")
-            continue
+    if not selected:
+        message.append("Матчей NHL/KHL на эту дату не найдено.")
 
-        for match in matches:
-            home = match.get("home_team", {}).get("display_name", "Хозяева")
-            away = match.get("away_team", {}).get("display_name", "Гости")
-            status = match.get("status", "Статус неизвестен")
-            start = match.get("start_at", "Время неизвестно")
-
-            message.append(
-                f"\n{home} — {away}\n"
-                f"Начало: {start}\n"
-                f"Статус: {status}"
-            )
-            total += 1
-
-    message.append(f"\n\nВсего матчей: {total}")
+    message.append(f"\nВсего матчей: {len(selected)}")
 
     send_telegram("\n".join(message))
-    print(f"Отправлено. Найдено матчей: {total}")
+    print(f"Отправлено. Найдено матчей: {len(selected)}")
 
 
 if __name__ == "__main__":
