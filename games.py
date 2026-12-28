@@ -15,6 +15,8 @@ BASE_URL = "https://api.sportstatsapi.com/api/v1/hockey/matches"
 
 
 def get_matches(today):
+    print("ПРИМЕР ОТВЕТА API:")
+print(json.dumps(matches[0], ensure_ascii=False, indent=2))
     params = urllib.parse.urlencode({
         "date": today,
         "limit": 100
